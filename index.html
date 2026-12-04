@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#dfe9da">
+  <meta name="description" content="Explore differential calculus with step-by-step differentiation, interactive graphs, scenarios, and games.">
+  <title>DiffMaster — Differential Calculus Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://unpkg.com/mathlive"></script>
+  <script defer src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+  <script defer src="engine.js"></script>
+  <script defer src="partial.js"></script>
+  <script defer src="keyboard.js"></script>
+  <script defer src="radialMenu.js"></script>
+  <script defer src="games.js"></script>
+  <script defer src="photoSolver.js"></script>
+  <script defer src="app.js"></script>
+  <script defer src="fx.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="topbar">
+    <a class="brand" href="#" aria-label="DiffMaster home" data-view-link="differentiate">
+      <span class="brand-mark" aria-hidden="true">d<span>/</span>dx</span>
+      <span>Diff<span class="brand-accent">Master</span></span>
+    </a>
+    <nav class="primary-nav" aria-label="Main navigation">
+      <button class="nav-link is-active" type="button" data-view-link="differentiate">Workbench</button>
+      <button class="nav-link" type="button" data-view-link="scenarios">Scenarios</button>
+      <button class="nav-link" type="button" data-view-link="games">Games</button>
+      <button class="nav-link" type="button" data-view-link="cheatsheet">Formula sheet</button>
+    </nav>
+    <button class="theme-toggle icon-button" id="theme-toggle" type="button" aria-label="Switch to dark theme" title="Toggle light and dark theme">
+      <span aria-hidden="true" id="theme-icon">☾</span>
+    </button>
+  </header>
+
+  <main id="main-content">
+    <section class="view is-visible" id="view-differentiate" data-view="differentiate">
+      <div class="page-heading">
+        <div>
+          <h1>Make change make sense.</h1>
+          <p class="page-intro">Differentiate an expression, explore its graph, and see the reasoning one step at a time.</p>
+        </div>
+        <span class="status-pill"><span class="status-dot"></span> Ready to explore</span>
+      </div>
+
+      <div class="workbench-grid">
+        <section class="panel input-panel" aria-labelledby="input-heading">
+          <div class="panel-heading">
+            <div>
+              <h2 id="input-heading">Enter an expression</h2>
+            </div>
+          </div>
+          <div id="variable-controls">
+            <p class="field-label">Differentiate with respect to</p>
+            <div class="input-controls">
+              <label class="sr-only" for="variable-input">Variable to differentiate by</label>
+              <input id="variable-input" class="variable-input" type="text" value="x" placeholder="x" maxlength="8" autocomplete="off" spellcheck="false" aria-describedby="variable-help">
+              <div class="variable-presets" role="group" aria-label="Common differentiation variables">
+                <button type="button" class="variable-preset is-selected" data-variable="x" aria-pressed="true">x</button>
+                <button type="button" class="variable-preset" data-variable="y" aria-pressed="false">y</button>
+                <button type="button" class="variable-preset" data-variable="z" aria-pressed="false">z</button>
+                <button type="button" class="variable-preset" data-variable="t" aria-pressed="false">t</button>
+              </div>
+              <label class="order-control" for="derivative-order">
+                <span>Order</span>
+                <select id="derivative-order">
+                  <option value="1">1st</option>
+                  <option value="2">2nd</option>
+                  <option value="3">3rd</option>
+                  <option value="4">4th</option>
+                </select>
+              </label>
+            </div>
+            <details class="radial-settings">
+              <summary>Quick insert wheel settings</summary>
+              <label class="inline-check" for="radial-wheel-enabled">
+                <input id="radial-wheel-enabled" type="checkbox" checked>
+                <span>Enable wheel</span>
+              </label>
+              <p>Hold the right mouse button and drag outward to a symbol, then release. You can start on the math field or an empty area of this calculator. Or click “Open quick insert wheel” and use arrow keys and Enter.</p>
+            </details>
+            <p id="variable-help" class="field-hint">Choose x, y, z, or t, or type another variable name.</p>
+            <div id="partial-notation-controls" class="partial-notation-controls" hidden>
+              <label for="partial-notation-input">Optional derivative notation</label>
+              <input id="partial-notation-input" type="text" placeholder="f_xy or ∂²f/∂x∂y" autocomplete="off" spellcheck="false">
+              <label for="partial-notation-mode">Output notation</label>
+              <select id="partial-notation-mode">
+                <option value="leibniz">Leibniz</option>
+                <option value="subscript">Subscript</option>
+              </select>
+            </div>
+          </div>
+          <div id="regular-expression-controls">
+            <math-field id="expression-input" class="expression-input" math-virtual-keyboard-policy="manual" aria-label="Function to differentiate">x^3 + 2x</math-field>
+            <div class="quick-examples" aria-label="Example functions">
+              <span>Try:</span>
+              <button type="button" class="example-chip" data-expression="x^3 + 2x">Polynomial</button>
+              <button type="button" class="example-chip" data-expression="sin(x) * e^x">Product</button>
+              <button type="button" class="example-chip" data-expression="ln(x^2 + 1)">Chain rule</button>
+            </div>
+          </div>
+          <div id="parametric-fields" class="parametric-fields" hidden>
+            <p>Enter the coordinate functions using the same parameter <strong>t</strong>.</p>
+            <label for="parametric-x-input">x(t)</label>
+            <math-field id="parametric-x-input" class="expression-input parametric-input" math-virtual-keyboard-policy="manual" aria-label="Parametric x of t">t</math-field>
+            <label for="parametric-y-input">y(t)</label>
+            <math-field id="parametric-y-input" class="expression-input parametric-input" math-virtual-keyboard-policy="manual" aria-label="Parametric y of t">t^2</math-field>
+          </div>
+          <div class="input-meta">
+            <span>Type or use the math keyboard</span>
+            <button id="radial-wheel-open" class="text-button" type="button" aria-keyshortcuts="Control+Space">Open quick insert wheel</button>
+            <span class="input-shortcut-hint">Hold right mouse and drag outward, or touch-and-hold. Click “Open quick insert wheel” or press Ctrl+Space to use arrow keys and Enter</span>
+            <label id="partial-mode-label" class="inline-check" for="partial-mode">
+              <input id="partial-mode" type="checkbox">
+              <span>Partial derivative</span>
+            </label>
+            <label class="inline-check" for="parametric-mode">
+              <input id="parametric-mode" type="checkbox">
+              <span>Parametric pair</span>
+            </label>
+          </div>
+          <div class="action-row">
+            <button id="differentiate-button" class="button button-primary" type="button">
+              Differentiate
+            </button>
+            <button id="copy-latex-button" class="button button-secondary" type="button" disabled>Copy LaTeX</button>
+          </div>
+          <p id="error-message" class="message message-error" role="alert" hidden></p>
+
+          <details class="photo-solver">
+            <summary><span class="experimental-tag">Experimental</span> Solve from a photo</summary>
+            <p>Experimental handwriting recognition. Images stay on this device; nothing is uploaded. Review every symbol before solving.</p>
+            <ul class="photo-tips">
+              <li>Use good light, hold the phone parallel to the page, avoid shadows, and include one problem per photo.</li>
+              <li>JPG, PNG, or WebP, up to 10 MB. Large images are resized on this device.</li>
+            </ul>
+            <div id="photo-drop-zone" class="photo-drop-zone" tabindex="0" role="button" aria-label="Choose or drop a problem photo">
+              <label class="upload-button" for="photo-input">Choose or capture image</label>
+              <span>or drop a photo here</span>
+            </div>
+            <input id="photo-input" type="file" accept="image/jpeg,image/png,image/webp" capture="environment">
+            <div id="photo-workflow" class="photo-workflow" hidden>
+              <ol class="photo-progress" aria-label="Photo solving progress">
+                <li data-photo-step="capture">Capture</li><li data-photo-step="crop">Crop</li>
+                <li data-photo-step="preview">Preview &amp; clean</li><li data-photo-step="confirm">Confirm</li>
+                <li data-photo-step="solve">Solve</li>
+              </ol>
+              <div id="photo-crop-stage" class="photo-crop-stage">
+                <canvas id="photo-source-canvas" aria-label="Photo crop area"></canvas>
+                <div id="photo-crop-box" class="photo-crop-box" aria-hidden="true"></div>
+              </div>
+              <div class="photo-actions">
+                <button id="photo-rotate-button" class="button button-secondary" type="button">Rotate 90°</button>
+                <button id="photo-process-button" class="button button-secondary" type="button">Preview &amp; clean</button>
+                <button id="photo-keyboard-start" class="button button-secondary" type="button">Use keyboard instead</button>
+                <label class="upload-button" for="photo-input">Retake photo</label>
+                <button id="photo-cancel-button" class="button button-secondary" type="button">Close photo solver</button>
+              </div>
+              <div id="photo-preview-grid" class="photo-preview-grid" hidden>
+                <figure><figcaption>Original crop</figcaption><canvas id="photo-original-canvas"></canvas></figure>
+                <figure><figcaption>Processed <label class="inline-check"><input id="photo-use-original" type="checkbox"> Use original</label></figcaption><canvas id="photo-processed-canvas"></canvas></figure>
+              </div>
+              <div id="photo-reading" class="photo-reading" hidden>
+                <p id="photo-intent" class="muted-text"></p>
+                <p>Raw OCR (hover over tokens for confidence):</p>
+                <p id="photo-ocr-text" class="photo-ocr-text" aria-label="OCR tokens and confidence"></p>
+                <p id="photo-cleaned-candidate" class="muted-text"></p>
+                <div class="photo-confirm-grid">
+                  <figure><figcaption>Original crop</figcaption><canvas id="photo-confirm-canvas"></canvas></figure>
+                  <div>
+                    <label class="field-label" for="expression-input">Correct the reading in the math field</label>
+                    <div id="photo-rendered-formula" class="photo-rendered-formula" aria-live="polite"></div>
+                    <p>Is this what your problem says?</p>
+                  </div>
+                </div>
+                <div class="photo-actions">
+                  <button id="photo-confirm-button" class="button button-primary" type="button">Looks right, solve</button>
+                  <button id="photo-retry-button" class="button button-secondary" type="button">Try again</button>
+                  <label class="upload-button" for="photo-input">Retake photo</label>
+                  <button id="photo-keyboard-button" class="button button-secondary" type="button">Edit with keyboard</button>
+                </div>
+              </div>
+              <p id="ocr-status" class="muted-text" aria-live="polite"></p>
+            </div>
+            <p id="ocr-status-idle" class="muted-text" aria-live="polite"></p>
+          </details>
+        </section>
+
+        <section class="panel result-panel" aria-labelledby="result-heading">
+          <div class="panel-heading">
+            <div>
+              <h2 id="result-heading">Derivative</h2>
+            </div>
+          </div>
+          <div id="result-placeholder" class="empty-state">
+            <span class="empty-icon" aria-hidden="true">ƒ′</span>
+            <p>Your derivative will appear here.</p>
+            <span>Enter a function and select Differentiate.</span>
+          </div>
+          <div id="result-content" hidden>
+            <div class="result-equation">
+              <span class="result-label">f′(x) =</span>
+              <div id="derivative-output" class="math-output" aria-live="polite"></div>
+            </div>
+            <div id="expanded-result" class="expanded-result" hidden>
+              <span>Expanded form</span>
+              <div id="expanded-output" class="math-output"></div>
+            </div>
+            <div class="verification-card" id="verification-card">
+              <span class="verification-icon" aria-hidden="true">✓</span>
+              <div>
+                <strong id="verification-title">Numerical check</strong>
+                <p id="verification-output">Compare the symbolic result with a finite-difference estimate.</p>
+              </div>
+            </div>
+            <div class="steps-heading">
+              <h3>How we got there</h3>
+              <label class="inline-check" for="steps-toggle">
+                <input id="steps-toggle" type="checkbox" checked>
+                <span>Show steps</span>
+              </label>
+            </div>
+            <ol id="steps-list" class="steps-list"></ol>
+          </div>
+        </section>
+      </div>
+
+      <section class="panel graph-panel" aria-labelledby="graph-heading">
+        <div class="panel-heading graph-heading">
+          <div>
+            <h2 id="graph-heading">See the rate of change</h2>
+            <p id="graph-description" class="panel-description">Compare the function with its derivative, then move the point to inspect its tangent.</p>
+          </div>
+          <div class="graph-legend" aria-label="Graph legend">
+            <span><i class="legend-dot function-dot"></i> <span id="graph-function-legend">f(x)</span></span>
+            <span id="graph-derivative-legend-wrap"><i class="legend-dot derivative-dot"></i> <span id="graph-derivative-legend">f′(x)</span></span>
+            <span><i class="legend-dot tangent-dot"></i> Tangent</span>
+          </div>
+        </div>
+        <div id="main-plot" class="plot-area" role="img" aria-label="Graph of the function, its derivative and tangent line"></div>
+        <div class="graph-controls">
+          <label class="slider-label" for="point-slider"><span id="explore-point-label">Explore point x</span><output id="point-value" for="point-slider">0.00</output></label>
+          <input id="point-slider" type="range" min="-5" max="5" step="0.05" value="0">
+          <div class="graph-readouts">
+            <span><span id="graph-function-readout-label">f(x)</span><strong id="function-value">—</strong></span>
+            <span><span id="graph-slope-readout-label">Slope f′(x)</span><strong id="slope-value">—</strong></span>
+            <span><span id="graph-critical-readout-label">Critical points</span><strong id="critical-points">—</strong></span>
+          </div>
+        </div>
+      </section>
+
+      <div class="lower-grid">
+        <section class="panel history-panel" aria-labelledby="history-heading">
+          <div class="panel-heading compact-heading">
+            <div><h2 id="history-heading">Problem history</h2></div>
+            <button id="clear-history-button" class="text-button" type="button">Clear</button>
+          </div>
+          <ul id="history-list" class="history-list"><li class="muted-text">Your recent problems will show up here.</li></ul>
+        </section>
+        <aside class="tip-card">
+          <span class="tip-icon" aria-hidden="true">✦</span>
+          <h2>Derivative = instant change</h2>
+          <p>The derivative tells you the slope of a function at a particular point—how quickly its output changes as its input moves.</p>
+          <button type="button" class="text-button" data-view-link="cheatsheet">Browse the formula sheet</button>
+        </aside>
+      </div>
+    </section>
+
+    <section class="view" id="view-scenarios" data-view="scenarios" hidden>
+      <div class="page-heading">
+        <div><h1>Explore real change.</h1>
+          <p class="page-intro">Adjust the controls and see how derivatives describe everyday systems.</p></div>
+      </div>
+      <section class="panel scenario-panel">
+        <div class="scenario-picker">
+          <label class="field-label" for="scenario-select">Choose a scenario</label>
+          <select id="scenario-select" class="wide-select">
+            <option value="motion">Velocity &amp; acceleration</option>
+            <option value="profit">Profit maximization</option>
+            <option value="tank">Filling a tank</option>
+            <option value="box">Design an open box</option>
+            <option value="population">Population growth</option>
+          </select>
+        </div>
+        <div class="scenario-content">
+          <div class="scenario-story">
+            <h2 id="scenario-title">A moving object</h2>
+            <p id="scenario-story">How does an object's velocity change over time? Explore its position function and use derivatives to find both velocity and acceleration.</p>
+            <div id="scenario-controls" class="scenario-controls"></div>
+            <div class="scenario-solution">
+              <div id="scenario-equation" class="math-output"></div>
+              <p id="scenario-explanation"></p>
+            </div>
+          </div>
+          <div class="scenario-visual">
+            <div id="scenario-plot" class="plot-area scenario-plot" role="img" aria-label="Live graph for the selected scenario"></div>
+            <div id="scenario-readout" class="scenario-readout" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <section class="view" id="view-games" data-view="games" hidden>
+      <div class="page-heading">
+        <div><h1>Train your calculus reflexes.</h1>
+          <p class="page-intro">Four quick challenges to build confidence with derivatives and differentiation rules.</p></div>
+      </div>
+      <div class="game-tabs" role="tablist" aria-label="Choose a calculus game">
+        <button class="game-tab is-active" id="tab-quiz" role="tab" aria-selected="true" aria-controls="game-quiz" type="button" data-game="quiz">Speed quiz</button>
+        <button class="game-tab" id="tab-match" role="tab" aria-selected="false" aria-controls="game-match" type="button" data-game="match">Match pairs</button>
+        <button class="game-tab" id="tab-mistake" role="tab" aria-selected="false" aria-controls="game-mistake" type="button" data-game="mistake">Find the mistake</button>
+        <button class="game-tab" id="tab-rule" role="tab" aria-selected="false" aria-controls="game-rule" type="button" data-game="rule">Name the rule</button>
+      </div>
+      <section class="panel game-panel" id="game-quiz" role="tabpanel" aria-labelledby="tab-quiz" data-game-panel="quiz">
+        <div class="panel-heading"><div><h2>Derivative speed quiz</h2></div></div>
+        <div class="game-stats"><span>Score <strong id="quiz-score">0</strong></span><span>Streak <strong id="quiz-streak">0</strong></span><span>Time <strong id="quiz-time">60</strong>s</span><label>Level <select id="quiz-level"><option value="1">1: Starter</option><option value="2">2: Builder</option><option value="3">3: Challenge</option></select></label></div>
+        <div class="game-question" id="quiz-question">Start the quiz when you're ready.</div>
+        <div id="quiz-answers" class="answer-grid"></div>
+        <p id="quiz-feedback" class="game-feedback" aria-live="polite"></p>
+        <button id="quiz-start-button" class="button button-primary" type="button">Start quiz</button>
+        <div class="leaderboard"><h3>Local leaderboard</h3><ol id="leaderboard-list"><li>Play a round to add your score.</li></ol></div>
+      </section>
+      <section class="panel game-panel" id="game-match" role="tabpanel" aria-labelledby="tab-match" data-game-panel="match" hidden>
+        <div class="panel-heading"><div><h2>Match function to derivative</h2></div><button id="match-new-button" class="button button-secondary" type="button">New round</button></div>
+        <p class="panel-description">Select a function, then select its derivative. Answers are compared symbolically.</p>
+        <div id="match-board" class="match-board"></div>
+        <p id="match-feedback" class="game-feedback" aria-live="polite"></p>
+      </section>
+      <section class="panel game-panel" id="game-mistake" role="tabpanel" aria-labelledby="tab-mistake" data-game-panel="mistake" hidden>
+        <div class="panel-heading"><div><h2>Find the mistake</h2></div></div>
+        <div id="mistake-prompt" class="game-question"></div>
+        <div id="mistake-options" class="answer-grid"></div>
+        <p id="mistake-feedback" class="game-feedback" aria-live="polite"></p>
+        <button id="mistake-next-button" class="button button-secondary" type="button">Next problem</button>
+      </section>
+      <section class="panel game-panel" id="game-rule" role="tabpanel" aria-labelledby="tab-rule" data-game-panel="rule" hidden>
+        <div class="panel-heading"><div><h2>Which rule applies?</h2></div><button id="rule-next-button" class="button button-secondary" type="button">New question</button></div>
+        <div id="rule-prompt" class="game-question"></div>
+        <div id="rule-options" class="answer-grid"></div>
+        <p id="rule-feedback" class="game-feedback" aria-live="polite"></p>
+      </section>
+    </section>
+
+    <section class="view" id="view-cheatsheet" data-view="cheatsheet" hidden>
+      <div class="page-heading">
+        <div><h1>The derivative formula sheet.</h1>
+          <p class="page-intro">A quick reference for the rules and common derivatives used in the workbench.</p></div>
+      </div>
+      <div class="formula-grid">
+        <article class="panel formula-card"><h2>Start here</h2><div class="formula-row"><span>Constant</span><span class="math-output">\( \frac{d}{dx}[c]=0 \)</span></div><div class="formula-row"><span>Power</span><span class="math-output">\( \frac{d}{dx}[x^n]=nx^{n-1} \)</span></div><div class="formula-row"><span>Sum / difference</span><span class="math-output">\( (f \pm g)'=f' \pm g' \)</span></div><div class="formula-row"><span>Constant multiple</span><span class="math-output">\( (cf)'=cf' \)</span></div></article>
+        <article class="panel formula-card"><h2>Product &amp; quotient</h2><div class="formula-row"><span>Product</span><span class="math-output">\( (fg)'=f'g+fg' \)</span></div><div class="formula-row"><span>Quotient</span><span class="math-output">\( \left(\frac{f}{g}\right)'=\frac{f'g-fg'}{g^2} \)</span></div><div class="formula-row"><span>Chain</span><span class="math-output">\( (f(g(x)))'=f'(g(x))g'(x) \)</span></div><div class="formula-row"><span>Parametric</span><span class="math-output">\( \frac{dy}{dx}=\frac{dy/dt}{dx/dt} \)</span></div></article>
+        <article class="panel formula-card"><h2>Growth and logs</h2><div class="formula-row"><span>Exponential</span><span class="math-output">\( (e^x)'=e^x \)</span></div><div class="formula-row"><span>General base</span><span class="math-output">\( (a^x)'=a^x\ln(a) \)</span></div><div class="formula-row"><span>Natural log</span><span class="math-output">\( (\ln x)'=\frac{1}{x} \)</span></div><div class="formula-row"><span>Log base \(a\)</span><span class="math-output">\( (\log_a x)'=\frac{1}{x\ln(a)} \)</span></div></article>
+        <article class="panel formula-card"><h2>Useful trig derivatives</h2><div class="formula-row"><span>Sine</span><span class="math-output">\( (\sin x)'=\cos x \)</span></div><div class="formula-row"><span>Cosine</span><span class="math-output">\( (\cos x)'=-\sin x \)</span></div><div class="formula-row"><span>Tangent</span><span class="math-output">\( (\tan x)'=\sec^2 x \)</span></div><div class="formula-row"><span>Cotangent</span><span class="math-output">\( (\cot x)'=-\csc^2 x \)</span></div></article>
+        <article class="panel formula-card"><h2>Inverse trig</h2><div class="formula-row"><span>Arcsine</span><span class="math-output">\( (\arcsin x)'=\frac{1}{\sqrt{1-x^2}} \)</span></div><div class="formula-row"><span>Arccosine</span><span class="math-output">\( (\arccos x)'=-\frac{1}{\sqrt{1-x^2}} \)</span></div><div class="formula-row"><span>Arctangent</span><span class="math-output">\( (\arctan x)'=\frac{1}{1+x^2} \)</span></div><div class="formula-row"><span>Arccotangent</span><span class="math-output">\( (\operatorname{arccot}x)'=-\frac{1}{1+x^2} \)</span></div><div class="formula-row"><span>Arcsecant</span><span class="math-output">\( (\operatorname{arcsec}x)'=\frac{1}{|x|\sqrt{x^2-1}} \)</span></div><div class="formula-row"><span>Arccosecant</span><span class="math-output">\( (\operatorname{arccsc}x)'=-\frac{1}{|x|\sqrt{x^2-1}} \)</span></div></article>
+        <article class="panel formula-card"><h2>Hyperbolic derivatives</h2><div class="formula-row"><span>Sinh</span><span class="math-output">\( (\sinh x)'=\cosh x \)</span></div><div class="formula-row"><span>Cosh</span><span class="math-output">\( (\cosh x)'=\sinh x \)</span></div><div class="formula-row"><span>Tanh</span><span class="math-output">\( (\tanh x)'=\operatorname{sech}^2x \)</span></div><div class="formula-row"><span>Coth</span><span class="math-output">\( (\coth x)'=-\operatorname{csch}^2x \)</span></div><div class="formula-row"><span>Sech</span><span class="math-output">\( (\operatorname{sech}x)'=-\operatorname{sech}x\tanh x \)</span></div><div class="formula-row"><span>Csch</span><span class="math-output">\( (\operatorname{csch}x)'=-\operatorname{csch}x\coth x \)</span></div></article>
+        <article class="panel formula-card"><h2>Roots, reciprocals &amp; absolute value</h2><div class="formula-row"><span>Square root</span><span class="math-output">\( (\sqrt{x})'=\frac{1}{2\sqrt{x}} \)</span></div><div class="formula-row"><span>Reciprocal</span><span class="math-output">\( \left(\frac{1}{x}\right)'=-\frac{1}{x^2} \)</span></div><div class="formula-row"><span>Absolute value</span><span class="math-output">\( (|x|)'=\frac{x}{|x|},\quad x\ne0 \)</span></div><p class="formula-note">The absolute-value function is not differentiable at x = 0.</p></article>
+        <article class="panel formula-card"><h2>Numerical check</h2><div class="formula-row"><span>Central difference</span><span class="math-output">\( f'(x)\approx \frac{f(x+h)-f(x-h)}{2h} \)</span></div><p class="formula-note">A numerical approximation is useful for checking a symbolic result, but it does not prove it for every x.</p></article>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <span><strong>DiffMaster</strong>, a virtual differential-calculus simulator</span>
+    <span>Made for exploring differential calculus</span>
+  </footer>
+  <button id="keyboard-toggle" class="keyboard-toggle" type="button" aria-label="Open math keyboard" aria-expanded="false" title="Open math keyboard"><span aria-hidden="true">⌨</span><span class="keyboard-toggle-label">Math keyboard</span></button>
+</body>
+</html>
